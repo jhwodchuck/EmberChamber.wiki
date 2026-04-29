@@ -4,12 +4,12 @@ This guide covers local development setup for every active surface in the EmberC
 
 ## Prerequisites
 
-| Tool | Version | Notes |
-|------|---------|-------|
-| Node.js | 20 LTS | Any 20.x release |
-| pnpm | 10.x | Managed via `corepack` — run `corepack enable` once |
-| Rust | stable | Required for `crates/core`, `crates/relay-protocol`, and the Tauri desktop shell |
-| Cargo | bundled with Rust | — |
+| Tool    | Version           | Notes                                                                            |
+| ------- | ----------------- | -------------------------------------------------------------------------------- |
+| Node.js | 20 LTS            | Any 20.x release                                                                 |
+| pnpm    | 10.x              | Managed via `corepack` — run `corepack enable` once                              |
+| Rust    | stable            | Required for `crates/core`, `crates/relay-protocol`, and the Tauri desktop shell |
+| Cargo   | bundled with Rust | —                                                                                |
 
 For Android mobile builds you also need the Android SDK (managed by Expo / EAS Build) and for Ubuntu desktop you need the Tauri system dependencies (GTK3, webkit2gtk, etc.).
 
@@ -49,7 +49,7 @@ npx wrangler d1 migrations apply emberchamber-relay-dev --local
 npm run dev --workspace=apps/relay
 ```
 
-See [Relay](./relay.md) for full details.
+See [Relay](./relay) for full details.
 
 ### Web App (Next.js)
 
@@ -59,7 +59,7 @@ npm run build:web   # production build
 npm run dev         # dev mode (relay + web together)
 ```
 
-See [Web](./web.md) for full details.
+See [Web](./web) for full details.
 
 ### Desktop App (Tauri)
 
@@ -72,7 +72,7 @@ npm run dev:desktop
 
 Windows and macOS use the same `npm run dev:desktop` command after installing Rust and the platform Tauri prerequisites.
 
-See [Desktop](./desktop.md) for full details.
+See [Desktop](./desktop) for full details.
 
 ### Mobile App (Expo / Android)
 
@@ -81,7 +81,7 @@ npm run dev:mobile          # start Metro bundler
 npm run build:android       # local release APK/AAB
 ```
 
-An Android emulator or physical device is required. See [Mobile](./mobile.md) for full details.
+An Android emulator or physical device is required. See [Mobile](./mobile) for full details.
 
 ### Ubuntu Local Test Lane
 
@@ -114,25 +114,23 @@ npm run lint
 
 ## Repo Structure
 
-```
-apps/
-  relay/        Cloudflare Worker — auth, groups, mailbox, attachments
-  web/          Next.js — onboarding, DMs, groups, search, settings
-  mobile/       Expo — Android (+ iPhone scaffold)
-  desktop/      Tauri — Windows, Ubuntu, macOS shell
+    apps/
+      relay/        Cloudflare Worker — auth, groups, mailbox, attachments
+      web/          Next.js — onboarding, DMs, groups, search, settings
+      mobile/       Expo — Android (+ iPhone scaffold)
+      desktop/      Tauri — Windows, Ubuntu, macOS shell
 
-crates/
-  core/         Rust local-first sync and secure-state
-  relay-protocol/ Canonical Rust relay contracts
+    crates/
+      core/         Rust local-first sync and secure-state
+      relay-protocol/ Canonical Rust relay contracts
 
-packages/
-  protocol/     TypeScript mirror of relay contracts
-  shared/       Shared utilities
-  ui/           Shared UI components
+    packages/
+      protocol/     TypeScript mirror of relay contracts
+      shared/       Shared utilities
+      ui/           Shared UI components
 
-docs/
-  architecture.md     System architecture
-  launch-targets.md   Buildable surfaces and release lanes
-  operator-playbook.md Day-to-day operational procedures
-  roadmap.md          Product roadmap and phase plan
-```
+    docs/
+      architecture.md     System architecture
+      launch-targets.md   Buildable surfaces and release lanes
+      operator-playbook.md Day-to-day operational procedures
+      roadmap.md          Product roadmap and phase plan

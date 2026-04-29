@@ -1,37 +1,35 @@
 # System Architecture
 
-EmberChamber is a local-first, invite-only private messenger built on a minimal hosted relay.  
+EmberChamber is a local-first, invite-only private messenger built on a minimal hosted relay.\
 Clients own their history; the relay handles routing, identity bootstrap, and attachment ticketing.
 
 ## High-Level Diagram
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        Client Layer                          │
-│  Expo Mobile (Android)  ·  Tauri Desktop  ·  Next.js Web    │
-└────────────────┬────────────────────────────────────────────┘
-                 │  HTTPS / WebSocket
-┌────────────────▼────────────────────────────────────────────┐
-│              Cloudflare Workers Relay (apps/relay)           │
-│                                                              │
-│  Worker API ──► DeviceMailboxDO  (per-device ciphertext)     │
-│             ──► GroupCoordinatorDO (membership/epoch)        │
-│             ──► RateLimitDO       (per-key abuse limiter)    │
-│             ──► D1                (metadata, accounts,       │
-│                                    invites, group threads)   │
-│             ──► R2                (attachment blobs)         │
-│             ──► EMAIL_QUEUE       (magic-link dispatch)      │
-│             ──► PUSH_QUEUE        (Android FCM wake)         │
-│             ──► CLEANUP_QUEUE     (mailbox/attachment GC)    │
-└────────────────────────────────────────────────────────────┘
+    ┌─────────────────────────────────────────────────────────────┐
+    │                        Client Layer                          │
+    │  Expo Mobile (Android)  ·  Tauri Desktop  ·  Next.js Web    │
+    └────────────────┬────────────────────────────────────────────┘
+                     │  HTTPS / WebSocket
+    ┌────────────────▼────────────────────────────────────────────┐
+    │              Cloudflare Workers Relay (apps/relay)           │
+    │                                                              │
+    │  Worker API ──► DeviceMailboxDO  (per-device ciphertext)     │
+    │             ──► GroupCoordinatorDO (membership/epoch)        │
+    │             ──► RateLimitDO       (per-key abuse limiter)    │
+    │             ──► D1                (metadata, accounts,       │
+    │                                    invites, group threads)   │
+    │             ──► R2                (attachment blobs)         │
+    │             ──► EMAIL_QUEUE       (magic-link dispatch)      │
+    │             ──► PUSH_QUEUE        (Android FCM wake)         │
+    │             ──► CLEANUP_QUEUE     (mailbox/attachment GC)    │
+    └────────────────────────────────────────────────────────────┘
 
-┌─────────────────────────────────────────────────────────────┐
-│                   Shared Secure Core                         │
-│  crates/core  (Rust — local-first sync & secure state)       │
-│  crates/relay-protocol  ◄────►  packages/protocol           │
-│  (canonical contracts, Rust)      (TypeScript mirror)        │
-└─────────────────────────────────────────────────────────────┘
-```
+    ┌─────────────────────────────────────────────────────────────┐
+    │                   Shared Secure Core                         │
+    │  crates/core  (Rust — local-first sync & secure state)       │
+    │  crates/relay-protocol  ◄────►  packages/protocol           │
+    │  (canonical contracts, Rust)      (TypeScript mirror)        │
+    └─────────────────────────────────────────────────────────────┘
 
 ## Runtime Components
 
@@ -39,16 +37,16 @@ Clients own their history; the relay handles routing, identity bootstrap, and at
 
 The relay is the only hosted component. It runs on Cloudflare's edge using:
 
-| Binding | Purpose |
-|---------|---------|
-| **D1** | Metadata: accounts, devices, sessions, invites, group membership, group thread text (until migrated), reports |
-| **DeviceMailboxDO** | Per-device ciphertext queue: stores envelopes until ack, fans out to WebSockets, enforces backlog caps |
-| **GroupCoordinatorDO** | Per-group epoch tracking and membership state |
-| **RateLimitDO** | Keyed rate limiter for auth, invite, and send paths |
-| **R2** | Attachment blobs, accessed via signed short-lived tickets |
-| **EMAIL_QUEUE** | Dispatches magic-link emails via Resend |
-| **PUSH_QUEUE** | Dispatches Android FCM wake notifications |
-| **CLEANUP_QUEUE** | Drives mailbox envelope expiry and attachment metadata cleanup |
+| Binding                | Purpose                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **D1**                 | Metadata: accounts, devices, sessions, invites, group membership, group thread text (until migrated), reports |
+| **DeviceMailboxDO**    | Per-device ciphertext queue: stores envelopes until ack, fans out to WebSockets, enforces backlog caps        |
+| **GroupCoordinatorDO** | Per-group epoch tracking and membership state                                                                 |
+| **RateLimitDO**        | Keyed rate limiter for auth, invite, and send paths                                                           |
+| **R2**                 | Attachment blobs, accessed via signed short-lived tickets                                                     |
+| **EMAIL\_QUEUE**        | Dispatches magic-link emails via Resend                                                                       |
+| **PUSH\_QUEUE**         | Dispatches Android FCM wake notifications                                                                     |
+| **CLEANUP\_QUEUE**      | Drives mailbox envelope expiry and attachment metadata cleanup                                                |
 
 ### `apps/web` — Next.js
 
@@ -74,10 +72,10 @@ Canonical contract definitions — envelope shapes, session tokens, group invite
 
 ## Auth Model
 
-1. `POST /v1/auth/start` — client submits an invite token + blinded email; relay validates the invite and sends a magic-link email via Resend.
-2. `POST /v1/auth/complete` — client exchanges the magic-link token for a device-bound session pair.
-3. Session tokens are bound to the device that completed the challenge. Session listing and self-revocation are available from every client surface.
-4. Passkey endpoints exist in the relay (`/v1/auth/passkey/*`) but currently return 501.
+1.  `POST /v1/auth/start` — client submits an invite token + blinded email; relay validates the invite and sends a magic-link email via Resend.
+2.  `POST /v1/auth/complete` — client exchanges the magic-link token for a device-bound session pair.
+3.  Session tokens are bound to the device that completed the challenge. Session listing and self-revocation are available from every client surface.
+4.  Passkey endpoints exist in the relay (`/v1/auth/passkey/*`) but currently return 501.
 
 Email is stored blinded and encrypted. It is never the social identity and is never publicly discoverable.
 
@@ -87,11 +85,11 @@ Email is stored blinded and encrypted. It is never the social identity and is ne
 
 DM delivery uses the encrypted mailbox path:
 
-1. Sender fetches the recipient's device bundle (public keys) via `/v1/contacts/card`.
-2. Sender encrypts the message envelope client-side and sends via `POST /v1/messages/batch`.
-3. The relay writes the ciphertext envelope to the recipient's `DeviceMailboxDO`.
-4. The relay fans out to any connected WebSocket. Offline delivery holds in the mailbox until the device connects and acks.
-5. On ack, the relay deletes the envelope. No plaintext is ever stored.
+1.  Sender fetches the recipient's device bundle (public keys) via `/v1/contacts/card`.
+2.  Sender encrypts the message envelope client-side and sends via `POST /v1/messages/batch`.
+3.  The relay writes the ciphertext envelope to the recipient's `DeviceMailboxDO`.
+4.  The relay fans out to any connected WebSocket. Offline delivery holds in the mailbox until the device connects and acks.
+5.  On ack, the relay deletes the envelope. No plaintext is ever stored.
 
 ### Groups (current)
 
@@ -103,14 +101,14 @@ Clients request a signed upload ticket from the relay, upload the blob directly 
 
 ## D1 Schema Summary
 
-| Table group | Tables |
-|-------------|--------|
+| Table group      | Tables                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Bootstrap & auth | `beta_invites`, `accounts`, `account_emails`, `auth_challenges`, `devices`, `sessions`, `passkeys`, `device_links`, `device_push_tokens` |
-| Conversations | `conversations`, `conversation_members`, `conversation_invites`, `conversation_messages`, `blocks` |
-| Media & safety | `attachments`, `reports` |
+| Conversations    | `conversations`, `conversation_members`, `conversation_invites`, `conversation_messages`, `blocks`                                       |
+| Media & safety   | `attachments`, `reports`                                                                                                                 |
 
 ## What the Relay Does Not Store (target)
 
-- Decrypted DM history
-- Server-side search indexes over private message content
-- Public contact discovery graphs
+*   Decrypted DM history
+*   Server-side search indexes over private message content
+*   Public contact discovery graphs

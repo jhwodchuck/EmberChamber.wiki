@@ -4,14 +4,14 @@
 
 ## Current Capabilities
 
-- Email magic-link bootstrap with explicit 18+ affirmation
-- Invite-only account creation (beta invite or group invite)
-- Pseudonymous profile setup
-- Device bundle registration and contact-card resolution
-- Ciphertext DM send/receive via the relay mailbox
-- Relay-hosted group threads and attachment upload/download
-- Local SQLite message cache and SecureStore for credentials
-- Android-native FCM push token registration
+*   Email magic-link bootstrap with explicit 18+ affirmation
+*   Invite-only account creation (beta invite or group invite)
+*   Pseudonymous profile setup
+*   Device bundle registration and contact-card resolution
+*   Ciphertext DM send/receive via the relay mailbox
+*   Relay-hosted group threads and attachment upload/download
+*   Local SQLite message cache and SecureStore for credentials
+*   Android-native FCM push token registration
 
 ## Running Locally
 
@@ -45,7 +45,7 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
-Signing uses the keystore stored as the `ANDROID_KEYSTORE_BASE64` GitHub Actions secret. See the [Operator Playbook](./operator-playbook.md) for credential management.
+Signing uses the keystore stored as the `ANDROID_KEYSTORE_BASE64` GitHub Actions secret. See the [Operator Playbook](./operator-playbook) for credential management.
 
 ## Google Play Deployment
 
@@ -61,10 +61,10 @@ cp apps/mobile/.env.example apps/mobile/.env
 
 Key variables:
 
-| Variable | Purpose |
-|----------|---------|
+| Variable                | Purpose                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_RELAY_URL` | Base URL of the relay (defaults to `http://10.0.2.2:8787` for local Android emulator) |
-| `EXPO_PUBLIC_WEB_URL` | Web app URL for invite landing links |
+| `EXPO_PUBLIC_WEB_URL`   | Web app URL for invite landing links                                                  |
 
 ## FCM Setup
 
@@ -78,10 +78,10 @@ The iPhone scaffold lives in the same `apps/mobile` Expo project. A simulator bu
 
 The mobile client persists:
 
-- Decrypted DM history (local-only, never synced to relay)
-- Attachment metadata
-- Contact card cache
-- Pending envelope queue
+*   Decrypted DM history (local-only, never synced to relay)
+*   Attachment metadata
+*   Contact card cache
+*   Pending envelope queue
 
 All sensitive credentials are stored in Expo SecureStore, not SQLite.
 
