@@ -15,8 +15,6 @@ Default to these paths for new work:
 | Shared secure-state logic                             | `crates/core`                                        |
 | Relay contract changes                                | `crates/relay-protocol` + `packages/protocol` (both) |
 
-Legacy paths (`apps/api`, `infra/docker-compose.yml`, `services/*`) are not the target for new work. Only touch them if explicitly asked or if they block active builds.
-
 ## Before Opening a PR
 
 Run the smallest relevant checks for the paths you changed:
@@ -52,7 +50,7 @@ Preserve the current beta direction. Do not reintroduce deprecated assumptions:
 | ✅ Keep                             | ❌ Do not reintroduce                                       |
 | ----------------------------------- | ----------------------------------------------------------- |
 | Invite-only access                  | Public sign-up                                              |
-| Adults-only 18+ affirmation         | Removal of age gate                                         |
+| Age-gated 18+ affirmation         | Removal of age gate                                         |
 | Email magic-link bootstrap          | Phone-number identity                                       |
 | E2EE DMs via device mailbox         | Server-readable DM history                                  |
 | Small groups ≤ 12 members (Phase 1) | Unlimited public groups in Phase 1                          |
